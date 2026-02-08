@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="tn" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- FAVICON -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+
+    <!-- SEO -->
+    <title>Vitrina TakTak | Hanoutek fi Lien</title>
+    <meta name="description" content="Créez votre boutique en ligne en secondes. Automatisez vos commandes WhatsApp. Solution n°1 en Tunisie.">
+    <link rel="canonical" href="https://vitrinataktak.store" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Hanoutek fi Lien - Vitrina TakTak">
+    <meta property="og:description" content="Arrêtez de répondre 'Prix ?'. Automatisez vos commandes WhatsApp.">
+    
+    <!-- LIBRARIES -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CONFIG -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: { colors: { gold: '#EAB308', dark: '#050505', card: '#121212' }, fontFamily: { sans: ['Tajawal', 'sans-serif'] } }
+            }
+        }
+    </script>
+
+    <style>
+        .hidden { display: none !important; }
+        body { background-color: #000; color: white; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        
+        /* Custom UI Elements */
+        .badge-populaire { position: absolute; top: 0; right: 0; background: #EAB308; color: black; font-size: 0.65rem; font-weight: 800; padding: 4px 12px; border-bottom-left-radius: 12px; border-top-right-radius: 12px; }
+        .beta-pill { background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.3); color: #EAB308; font-size: 10px; padding: 2px 8px; border-radius: 99px; }
+        .ad-slot { width: 100%; min-height: 80px; background: #111; border: 1px dashed #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 10px; margin: 20px 0; border-radius: 8px; }
+        
+        /* Loader Animation */
+        .loader { border: 3px solid #333; border-top: 3px solid #EAB308; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <!-- 1. LOADING SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 bg-black z-[100] flex flex-col items-center justify-center">
+        <div class="loader"></div>
+        <div class="flex items-center gap-2 mt-4">
+            <span class="text-gold text-xl">⚡</span>
+            <p class="text-white text-sm font-bold tracking-widest">VITRINA.</p>
+        </div>
+    </div>
+
+    <!-- 2. LANDING PAGE (Sales Page) -->
+    <div id="landing-page" class="hidden w-full max-w-md mx-auto min-h-screen flex flex-col bg-black">
+        <nav class="w-full px-6 py-6 flex justify-between items-center z-40">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
+                <span class="text-gold text-2xl">⚡</span>
+                <span class="font-bold text-xl tracking-wide">Vitrina <span class="text-gold">.</span></span>
+            </div>
+            <div class="beta-pill font-bold">BETA 🇹🇳</div>
+        </nav>
+
+        <main class="flex-1 px-6 pt-6 pb-10">
+            <!-- Hero -->
+            <div class="text-center mb-10 animate-fade-in">
+                <h1 id="lp-headline" class="text-5xl font-extrabold mb-4 leading-tight">Hanoutek<br>fi Lien.</h1>
+                <p id="lp-subhead" class="text-gray-400 text-sm font-light max-w-xs mx-auto">Arrêtez de répondre "Prix ?"<br>Recevez des commandes claires sur whatsapp.</p>
+            </div>
+
+            <!-- Pricing Card -->
+            <div class="bg-[#121212] rounded-2xl p-6 relative border border-white/5 shadow-2xl mb-6 animate-fade-in">
+                <div class="badge-populaire">POPULAIRE</div>
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-1">ABONNEMENT</p>
+                <div class="flex items-baseline gap-1 mb-6">
+                    <span class="text-5xl font-bold text-white">30</span>
+                    <span class="text-2xl font-bold text-gold">DT</span>
+                    <span class="text-xs text-gray-500 ml-1">/ mois</span>
+                </div>
+                <!-- Main CTA -->
+                <button onclick="contactSales()" class="w-full bg-gold hover:bg-yellow-500 text-black font-extrabold py-4 rounded-xl text-md shadow-lg transition-transform active:scale-95 mb-4">
+                    Lancer ma Boutique
+                </button>
+                <p class="text-center text-[10px] text-gray-600">Paiement via D17 / Flouci / Sobflous</p>
+            </div>
+
+            <!-- DEMO BUTTON -->
+            <div class="mb-12 animate-fade-in">
+                <a href="?store=demo" class="w-full flex justify-center items-center gap-2 bg-[#1E1E1E] border border-gold hover:bg-gold hover:text-black text-gold font-extrabold py-4 rounded-xl text-md shadow-lg transition-all active:scale-95">
+                    👁️ <span id="lp-demo-text">Voir un exemple de boutique</span>
+                </a>
+            </div>
+
+            <h2 class="text-center text-xl font-bold mb-8">Kifeh temchi?</h2>
+            
+            <div class="bg-[#121212] p-4 rounded-xl flex items-center gap-4 mb-4 border border-white/5 animate-fade-in">
+                <div class="w-12 h-12 rounded-full bg-[#1E1E1E] flex items-center justify-center text-2xl border border-white/5">📸</div>
+                <div><h3 id="lp-s1-t" class="font-bold text-white">1. Eb3ath Taswira</h3><p id="lp-s1-d" class="text-xs text-gray-500">Envoyez vos photos et prix sur WhatsApp.</p></div>
+            </div>
+
+            <div class="bg-[#121212] p-4 rounded-xl flex items-center gap-4 mb-8 border border-white/5 animate-fade-in">
+                <div class="w-12 h-12 rounded-full bg-[#1E1E1E] flex items-center justify-center text-2xl border border-white/5">⚡</div>
+                <div><h3 id="lp-s2-t" class="font-bold text-white">2. Hata chay ma yestanna</h3><p id="lp-s2-d" class="text-xs text-gray-500">On crée votre lien en quelques minutes.</p></div>
+            </div>
+            
+            <div class="mt-10 flex justify-center gap-6">
+                <button onclick="setLang('tn')" id="btn-tn" class="text-xs font-bold text-gold">TN 🇹🇳</button>
+                <button onclick="setLang('fr')" id="btn-fr" class="text-xs font-bold text-gray-600">FR 🇫🇷</button>
+            </div>
+
+            <footer class="mt-12 text-center border-t border-gray-900 pt-8 pb-8">
+                <div class="text-[10px] text-gray-600 leading-relaxed">
+                    &copy; 2026 Vitrina TakTak. <br>
+                    <a href="mailto:contact@vitrinataktak.store" class="text-gray-500 hover:text-white">contact@vitrinataktak.store</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 3. STORE INTERFACE -->
+    <div id="store-app" class="hidden flex-1 flex-col pb-32 bg-black min-h-screen">
+        <header class="sticky top-0 z-30 bg-black/95 backdrop-blur border-b border-gray-800">
+            <div class="p-4 flex justify-between items-center max-w-2xl mx-auto">
+                <div class="flex flex-col">
+                    <h1 id="store-name" class="text-lg font-bold text-white">Loading...</h1>
+                    <p class="text-[10px] text-gold font-bold uppercase tracking-widest flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span> VÉRIFIÉ
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div onclick="toggleCartModal()" class="relative p-2 cursor-pointer bg-white/5 rounded-full hover:bg-white/10 transition">
+                        <span class="text-xl">🛒</span>
+                        <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-black">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Product Grid -->
+        <main id="product-list" class="p-4 grid grid-cols-2 gap-3 max-w-2xl mx-auto w-full"></main>
+        
+        <div id="store-footer-area">
+            <div class="px-4 max-w-2xl mx-auto w-full mt-4"><div class="ad-slot"><span>Publicité Google</span></div></div>
+            <footer class="text-center py-8 text-[10px] text-gray-700 px-6">
+                 <p class="mb-2">Ce magasin est propulsé par <a href="/" class="text-gold font-bold">Vitrina TakTak</a>.</p>
+                 <div class="mt-4 border-t border-gray-900 pt-4 text-gray-800">&copy; 2026 Vitrina TakTak.</div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 4. FLOATING CART BAR -->
+    <div id="cart-bar" class="hidden fixed bottom-4 left-4 right-4 z-40">
+        <div class="bg-[#1A1A1A] border border-gray-700 p-4 rounded-xl shadow-2xl flex justify-between items-center max-w-2xl mx-auto">
+            <div>
+                <span id="txt-bar-total" class="text-gray-400 text-[10px] uppercase font-bold">Total</span><br>
+                <span id="bar-total" class="text-white font-bold text-lg">0.000 DT</span>
+            </div>
+            <button onclick="toggleCartModal()" id="btn-view-cart" class="bg-gold text-black font-bold py-2.5 px-6 rounded-lg text-sm shadow-lg">VOIR PANIER</button>
+        </div>
+    </div>
+
+    <!-- 5. CART MODAL -->
+    <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-end sm:items-center justify-center">
+        <div class="bg-[#121212] w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-gray-800 p-6 flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-800 pb-4">
+                <h2 id="txt-modal-title" class="text-xl font-bold text-white">Votre Panier</h2>
+                <button onclick="toggleCartModal()" class="w-8 h-8 rounded-full bg-gray-800 text-white flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="cart-items-container" class="overflow-y-auto flex-1 mb-4 space-y-3 pr-2"></div>
+            <div class="border-t border-gray-800 pt-4 mt-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-400">Total à payer:</span>
+                    <span id="modal-total" class="text-gold font-bold text-2xl">0.000 DT</span>
+                </div>
+                <button id="store-whatsapp-btn" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 text-lg shadow-lg">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    Commander sur WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. JS ENGINE -->
+    <script>
+        const CONFIG = {
+            // NOTE: These are public anonymous keys. 
+            SUPABASE_URL: 'https://gcsaxziigmykohpzguka.supabase.co',
+            SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdjc2F4emlpZ215a29ocHpndWthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzAyNDgsImV4cCI6MjA4NTYwNjI0OH0.wBFyqVQorHFLztoqiGZid43-ZqNONAVrikMZcKkb0gg',
+            SALES_PHONE: '21622747298'
+        };
+
+        // MOCK DATA (Fallback)
+        const MOCK_PRODUCTS = [
+            { id: '1', name: "Huile d'Olive Extra Vierge (5L)", price: 125.000, image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=600" },
+            { id: '2', name: "Coffret Dattes Fourrées Royal", price: 45.000, image: "https://images.unsplash.com/photo-1603569283847-aa295f0d016a?auto=format&fit=crop&q=80&w=600" },
+            { id: '3', name: "Margoum Royal (Tapis)", price: 250.000, image: "https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80&w=600" },
+            { id: '4', name: "Service à Thé Artisanal", price: 65.000, image: "https://images.unsplash.com/photo-1578357078586-4917d4b21217?auto=format&fit=crop&q=80&w=600" },
+            { id: '5', name: "Harissa Traditionnelle Bio", price: 12.500, image: "https://images.unsplash.com/photo-1590233075626-d621518f8f2d?auto=format&fit=crop&q=80&w=600" },
+            { id: '6', name: "Fouta Tunisienne 100% Coton", price: 25.000, image: "https://images.unsplash.com/photo-1616422285623-13ff0162193c?auto=format&fit=crop&q=80&w=600" }
+        ];
+
+        const db = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+        
+        // State
+        let cart = {};
+        let storePhone = "";
+        let currentLang = 'tn';
+        let productsMap = {};
+        let globalProductList = [];
+
+        // UI Text Content
+        const content = {
+            tn: { headline: "Hanoutek<br>fi Lien.", subhead: "Arrêtez de répondre 'Prix ?'<br>Recevez des commandes claires sur whatsapp.", s1t: "1. Eb3ath Taswira", s1d: "Envoyez vos photos et prix sur WhatsApp.", s2t: "2. Hata chay ma yestanna", s2d: "On crée votre lien en quelques minutes.", waMsg: "Salem, n7eb n7el boutique fi Vitrina (30DT).", demoText: "Chouf kifah tban l'boutique", addBtn: "AJOUTER", viewCart: "VOIR PANIER", yourOrder: "Votre Panier", confirm: "Commander sur WhatsApp" },
+            fr: { headline: "Votre Boutique<br>en un Lien.", subhead: "Stop aux 'C'est combien ?'<br>Recevez des commandes claires sur whatsapp.", s1t: "1. Envoyez une photo", s1d: "Envoyez photos et prix sur WhatsApp.", s2t: "2. C'est immédiat", s2d: "Votre lien est prêt en quelques minutes.", waMsg: "Bonjour, je veux ouvrir une boutique Vitrina (30DT).", demoText: "Voir un exemple de boutique", addBtn: "AJOUTER", viewCart: "VOIR PANIER", yourOrder: "Votre Panier", confirm: "Commander sur WhatsApp" }
+        };
+
+        const els = { 
+            loading: document.getElementById('loading-screen'), 
+            landing: document.getElementById('landing-page'), 
+            storeApp: document.getElementById('store-app'), 
+            headline: document.getElementById('lp-headline'), 
+            subhead: document.getElementById('lp-subhead'), 
+            s1t: document.getElementById('lp-s1-t'), 
+            s1d: document.getElementById('lp-s1-d'), 
+            s2t: document.getElementById('lp-s2-t'), 
+            s2d: document.getElementById('lp-s2-d'), 
+            demoText: document.getElementById('lp-demo-text'), 
+            list: document.getElementById('product-list'), 
+            name: document.getElementById('store-name'), 
+            cartBar: document.getElementById('cart-bar'), 
+            barTotal: document.getElementById('bar-total'), 
+            modal: document.getElementById('cart-modal'), 
+            modalList: document.getElementById('cart-items-container'), 
+            modalTotal: document.getElementById('modal-total'), 
+            waBtn: document.getElementById('store-whatsapp-btn'), 
+            badgeNum: document.getElementById('cart-badge'), 
+            btnViewCart: document.getElementById('btn-view-cart'), 
+            txtModalTitle: document.getElementById('txt-modal-title') 
+        };
+
+        async function init() {
+            try {
+                // Load Settings
+                const savedLang = localStorage.getItem('vt_lang');
+                const params = new URLSearchParams(window.location.search);
+                const slug = params.get('store');
+                
+                setLang(savedLang || 'tn');
+
+                if(!slug) {
+                    // Landing Page Mode
+                    els.loading.classList.add('hidden');
+                    els.landing.classList.remove('hidden');
+                } else {
+                    // Store Mode
+                    await loadStore(slug);
+                }
+            } catch(e) { 
+                console.error("Init Error:", e);
+                // Fallback to error UI
+                els.loading.classList.add('hidden');
+                els.landing.classList.remove('hidden'); 
+            }
+        }
+
+        function setLang(l) {
+            currentLang = l; localStorage.setItem('vt_lang', l);
+            const t = content[l];
+            document.getElementById('btn-tn').style.color = l === 'tn' ? '#EAB308' : '#666';
+            document.getElementById('btn-fr').style.color = l === 'fr' ? '#EAB308' : '#666';
+            els.headline.innerHTML = t.headline; els.subhead.innerHTML = t.subhead;
+            els.s1t.innerText = t.s1t; els.s1d.innerText = t.s1d; els.s2t.innerText = t.s2t; els.s2d.innerText = t.s2d;
+            els.demoText.innerText = t.demoText;
+            els.btnViewCart.innerText = t.viewCart; els.txtModalTitle.innerText = t.yourOrder;
+            // els.waBtn.innerText = t.confirm; // Icon handles this now
+            if(globalProductList.length > 0) renderProducts(globalProductList);
+        }
+
+        function contactSales() { 
+            window.open(`https://wa.me/${CONFIG.SALES_PHONE}?text=${encodeURIComponent(content[currentLang].waMsg)}`, '_blank'); 
+        }
+
+        // --- CORE STORE LOGIC ---
+        async function loadStore(slug) {
+            let storeData = null;
+            let productsData = [];
+
+            try {
+                if(slug === 'demo') {
+                    // Mock Mode
+                    storeData = { name: "Boutique Demo (Exemple)", phone: CONFIG.SALES_PHONE };
+                    productsData = MOCK_PRODUCTS;
+                } else {
+                    // Supabase Mode
+                    // 1. Fetch Store Info
+                    const { data: s, error: sErr } = await db.from('stores').select('*').eq('slug', slug).maybeSingle();
+                    if(sErr || !s) throw new Error("Store not found or DB error");
+                    storeData = s;
+
+                    // 2. Fetch Products
+                    const { data: p, error: pErr } = await db.from('products').select('*').eq('store_slug', slug).order('created_at', { ascending: false });
+                    if(p) productsData = p;
+                }
+
+                // Setup Store Variables
+                storePhone = storeData.phone;
+                els.name.innerText = escapeHtml(storeData.name);
+                document.title = storeData.name + " | Vitrina";
+                
+                // Index Products
+                globalProductList = productsData;
+                productsMap = {};
+                productsData.forEach(p => { productsMap[p.id] = p; });
+
+                // Restore Cart
+                const savedCart = localStorage.getItem('vt_cart_' + slug);
+                if(savedCart) {
+                    try { cart = JSON.parse(savedCart); } catch(e) { cart = {}; }
+                }
+
+                // Render
+                renderProducts(productsData);
+                updateTotals();
+
+                // Transition
+                els.loading.classList.add('hidden');
+                els.storeApp.classList.remove('hidden');
+
+            } catch(e) {
+                console.error("Load failed, falling back to demo for user experience", e);
+                // If specific store fails, show Demo but warn user
+                alert("Impossible de charger la boutique demandée. Affichage du mode démo.");
+                await loadStore('demo');
+            }
+        }
+
+        function escapeHtml(text) { 
+            if (!text) return text; 
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); 
+        }
+
+        function renderProducts(products) {
+            if(!products || !products.length) { 
+                els.list.innerHTML = "<p class='col-span-2 text-gray-500 text-center text-sm py-10'>Aucun produit disponible.</p>"; 
+                return; 
+            }
+            
+            els.list.innerHTML = products.map(p => {
+                const safeName = escapeHtml(p.name);
+                const price = parseFloat(p.price).toFixed(3);
+                const inCart = cart[p.id] ? cart[p.id].qty : 0;
+                
+                // Image handling with fallback
+                const imgSrc = p.image || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMzMzIi8+PC9zdmc+';
+
+                let btnHtml;
+                if(inCart === 0) {
+                    btnHtml = `<button onclick="updateCart('${p.id}', 1)" class="mt-2 w-full bg-[#1E1E1E] hover:bg-gold hover:text-black border border-gray-700 hover:border-gold text-white text-[10px] font-bold py-3 rounded-lg uppercase tracking-wider transition-colors duration-200">${content[currentLang].addBtn}</button>`;
+                } else {
+                    btnHtml = `
+                        <div class="mt-2 w-full flex items-center justify-between bg-black border border-gold rounded-lg h-[38px] overflow-hidden">
+                            <button onclick="updateCart('${p.id}', -1)" class="w-12 h-full text-gold font-bold hover:bg-gold/10 active:bg-gold/20">-</button>
+                            <span class="text-white text-sm font-bold">${inCart}</span>
+                            <button onclick="updateCart('${p.id}', 1)" class="w-12 h-full text-gold font-bold hover:bg-gold/10 active:bg-gold/20">+</button>
+                        </div>`;
+                }
+
+                return `
+                <div class="bg-[#121212] rounded-xl overflow-hidden border border-[#222] shadow-lg flex flex-col h-full">
+                    <div class="h-40 bg-[#1A1A1A] relative overflow-hidden group">
+                        <img src="${imgSrc}" onerror="this.src='https://placehold.co/400x400/1a1a1a/FFF?text=No+Image'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-3 flex flex-col flex-1">
+                        <h3 class="text-gray-200 font-medium text-xs line-clamp-2 leading-relaxed mb-auto">${safeName}</h3>
+                        <div class="mt-2">
+                            <p class="text-gold font-bold text-base">${price} <span class="text-[10px] text-gray-500 font-normal">DT</span></p>
+                            ${btnHtml}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateCart(id, change) {
+            if (!cart[id]) {
+                // Ensure product exists in map
+                if(!productsMap[id]) return;
+                cart[id] = { qty: 0, name: productsMap[id].name, price: productsMap[id].price };
+            }
+            
+            cart[id].qty += change;
+            
+            if (cart[id].qty <= 0) delete cart[id];
+            
+            // Save specific to store slug so carts don't mix between stores
+            const params = new URLSearchParams(window.location.search);
+            const slug = params.get('store') || 'demo';
+            localStorage.setItem('vt_cart_' + slug, JSON.stringify(cart));
+            
+            updateTotals();
+            renderProducts(globalProductList); // Re-render to show +/- buttons
+            if(!els.modal.classList.contains('hidden')) renderCartItems();
+        }
+
+        function updateTotals() {
+            let total = 0, count = 0;
+            for (let id in cart) { 
+                total += cart[id].qty * cart[id].price; 
+                count += cart[id].qty; 
+            }
+            
+            const totalStr = total.toFixed(3) + " DT";
+            els.barTotal.innerText = totalStr;
+            els.modalTotal.innerText = totalStr;
+            els.badgeNum.innerText = count;
+            
+            if (count > 0) { 
+                els.badgeNum.classList.remove('hidden'); 
+                els.cartBar.classList.remove('hidden'); 
+                els.cartBar.classList.add('animate-fade-in');
+            } else { 
+                els.badgeNum.classList.add('hidden'); 
+                els.cartBar.classList.add('hidden'); 
+                if(!els.modal.classList.contains('hidden')) toggleCartModal(); 
+            }
+        }
+
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            if (modal.classList.contains('hidden')) { 
+                renderCartItems(); 
+                modal.classList.remove('hidden'); 
+                document.body.style.overflow = 'hidden'; // Prevent bg scroll
+            } else { 
+                modal.classList.add('hidden'); 
+                document.body.style.overflow = ''; 
+            }
+        }
+
+        function renderCartItems() {
+            let html = '', total = 0;
+            let msgParts = ["*NOUVELLE COMMANDE* 🛍️", ""]; // Header
+
+            for (let id in cart) {
+                const item = cart[id];
+                total += item.qty * item.price;
+                
+                html += `
+                <div class="flex items-center gap-3 bg-[#1A1A1A] p-3 rounded-lg border border-[#222]">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-white text-xs font-bold truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-gold text-xs mt-0.5">${item.price.toFixed(3)} DT</div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-black rounded border border-[#333] h-8 px-1">
+                        <button onclick="updateCart('${id}', -1)" class="w-6 h-full text-gray-400 font-bold hover:text-white">-</button>
+                        <span class="text-white text-xs font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="updateCart('${id}', 1)" class="w-6 h-full text-gold font-bold hover:text-yellow-400">+</button>
+                    </div>
+                </div>`;
+                
+                msgParts.push(`▪️ ${item.qty}x ${item.name}`);
+            }
+
+            if(Object.keys(cart).length === 0) {
+                 els.modalList.innerHTML = "<p class='text-gray-500 text-center text-sm py-8'>Votre panier est vide.</p>";
+            } else {
+                els.modalList.innerHTML = html;
+            }
+            
+            if(total > 0) {
+                msgParts.push("");
+                msgParts.push(`*TOTAL: ${total.toFixed(3)} DT*`);
+                msgParts.push("");
+                msgParts.push("Merci de confirmer ma commande !");
+                
+                const finalMsg = msgParts.join("\n");
+                els.waBtn.onclick = () => window.open(`https://wa.me/${storePhone}?text=${encodeURIComponent(finalMsg)}`, '_blank');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+  </html>
